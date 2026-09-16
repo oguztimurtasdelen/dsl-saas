@@ -49,4 +49,3 @@ export class Profile extends Document {
 export const ProfileSchema = SchemaFactory.createForClass(Profile)
 
 export const ProfileModel = model<Profile>('Profile', ProfileSchema);
-ProfileSchema.index({nickname: 1}, {unique: true});
