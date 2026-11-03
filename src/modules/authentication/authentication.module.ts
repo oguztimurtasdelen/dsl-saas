@@ -1,3 +1,4 @@
+import { JwtCreateProfileStrategy } from '../../customs/validators/jwt-create-profile.strategy';
 import { Module } from '@nestjs/common';
 import { AuthenticationService } from './authentication.service';
 import { AuthenticationController } from './authentication.controller';
@@ -5,7 +6,6 @@ import { ProfileModule } from '../profile/profile.module';
 import { UserModule } from '../user/user.module';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtStrategy } from 'src/customs/validators/jwt.strategy';
-import { JwtCreateProfileStrategy } from 'src/customs/validators/jwt-create-profile.strategy';
 
 
 @Module({

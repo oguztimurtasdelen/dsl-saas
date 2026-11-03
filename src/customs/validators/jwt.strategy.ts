@@ -1,3 +1,5 @@
+import { AuthenticationInvalidAccessTokenException } from 'src/modules/authentication/exceptions/authentication-invalid-access-token.exception';
+import { accessTokenSecret } from './access-token.config';
 import { Injectable } from "@nestjs/common";
 import { Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
@@ -11,12 +13,18 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt-access'){
     constructor() {
         super({
           jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),  // Token'ı HTTP header'dan al
-          secretOrKey: process.env.JWT_ACCESS_TOKEN_SECRET_KEY,  // JWT'yi doğrulamak için kullanılan secret key
-          audience: 'dsl-ionic-app-profile'
+          secretOrKey: accessTokenSecret(),  // JWT'yi doğrulamak için kullanılan secret key
+          issuer: 'dsl-saas',
+          audience: 'dsl-ionic-app-user'
         });
     }
+    
     // After the token is validated, this function is called to return the payload.
     async validate(payload: IAccessTokenPayload) {
+        if (!payload.sub || !payload.profileId) {
+            throw new AuthenticationInvalidAccessTokenException();
+        }
+
         return payload;
     }
 }

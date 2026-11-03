@@ -1,24 +1,25 @@
 import { Types } from "mongoose";
 import { Profile } from "src/modules/profile/profile.schema";
+import { UserRoleEnum } from "src/modules/user/enums/userrole.enum";
+import { UserTypeEnum } from "src/modules/user/enums/usertype.enum";
 import { User } from "src/modules/user/user.schema";
-export class SignInReturnDto {
+export class LoginReturnDto {
   success: boolean;
   message: string;
+  createProfileToken?: string;
   accessToken?: string; // Optional, if you want to return a JWT token or similar
   refreshToken?: string; // Optional, if you want to return a refresh token
-  isThereProfile?: boolean; // Optional, to indicate if the user has a profile or not
-  profileToken?: string; // Optional, if you want to return a token related to the profile
-  user?: SignInReturnUserDto 
+  user?: LoginReturnUserDto;
+  profile?: LoginReturnProfileDto | null;
 }
 
-export class SignInReturnUserDto {
+export class LoginReturnUserDto {
   _id: string;
-  name: string;
-  surname: string;
-  profile?: SignInReturnProfileDto;
+  userRole: UserRoleEnum;
+  userType: UserTypeEnum;
 }
 
-export class SignInReturnProfileDto {
+export class LoginReturnProfileDto {
   _id: string;
   user: string;
   nickname: string;

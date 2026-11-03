@@ -41,8 +41,14 @@ export class UserService {
     return user;
   }
 
-  findOneByEmail(email: string): Promise<User> {
-    return this.userRepository.findOneByEmail(email);
+  async findOneByEmail(email: string): Promise<User> {
+    const user: User = await this.userRepository.findOneByEmail(email);
+    
+    if (!user) {
+      throw new UserNotFoundException();
+    }
+
+    return user;
   }
 
   async create(signUpDto: SignUpDto): Promise<User> {

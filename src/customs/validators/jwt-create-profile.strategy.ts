@@ -1,3 +1,5 @@
+import { AuthenticationInvalidCreateProfileTokenException } from 'src/modules/authentication/exceptions/authentication-invalid-create-profile-token.exception';
+import { createProfileTokenSecret } from './create-profile-token.config';
 import { Injectable } from "@nestjs/common";
 import { Strategy } from 'passport-jwt';
 import { PassportStrategy } from '@nestjs/passport';
@@ -11,12 +13,14 @@ export class JwtCreateProfileStrategy extends PassportStrategy(Strategy, 'jwt-cr
     constructor() {
         super({
           jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),  // Token'ı HTTP header'dan al
-          secretOrKey: process.env.JWT_CREATEPROFILE_TOKEN_SECRET_KEY, // JWT'yi doğrulamak için kullanılan secret key 
+          secretOrKey: createProfileTokenSecret(), // JWT'yi doğrulamak için kullanılan secret key
+          issuer: 'dsl-saas',
           audience: 'dsl-ionic-app-user'
         });
     }
     // After the token is validated, this function is called to return the payload.
     async validate(payload: ICreateProfileTokenPayload) {
+        if (payload.purpose !== 'complete-profile' || !payload.sub) throw new AuthenticationInvalidCreateProfileTokenException();
         return payload;
     }
 }
