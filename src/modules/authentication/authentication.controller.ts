@@ -1,7 +1,6 @@
-import { AuthenticationRefreshTokenMissingException } from 'src/modules/authentication/exceptions/authentication-refresh-token-missing.exception';
-import { UseGuards } from '@nestjs/common';
-import { JwtSessionGuard } from '../../customs/validators/jwt-session.guard';
-import { JwtCreateProfileGuard } from '../../customs/validators/jwt-create-profile.guard';
+import { AuthMode } from '../../customs/decorators/auth-mode.decorator';
+import { Public } from '../../customs/decorators/public.decorator';
+import { IAccessTokenPayload } from '../../customs/interfaces/accessTokenPayload.interface';
 import { CompleteProfileDto } from './dto/complete-profile.dto';
 import { LoginReturnDto } from './dto/login-return.dto';
 import { Controller, Get, Post, Body, Put, Param, Delete, Res, Req, UseInterceptors, ClassSerializerInterceptor } from '@nestjs/common';
@@ -23,6 +22,7 @@ export class AuthenticationController {
     private readonly profileService: ProfileService,
   ) {}
 
+  @Public()
   @Post('signup')
   async signup(@Body() signUpDto: SignUpDto) {
     const signedUpUser: User = await this.authenticationService.signUpUser(signUpDto);
@@ -34,6 +34,7 @@ export class AuthenticationController {
 
   }
 
+  @Public()
   @Post('login')
   async login(
     @Body() loginDto: LoginDto,
@@ -59,30 +60,30 @@ export class AuthenticationController {
   }
 
   @Get('session')
-  @UseGuards(JwtSessionGuard)
+  @AuthMode('session')
   async session(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
-    return this.sendSession(await this.authenticationService.getSession((req.user as any).sub), res);
+    return this.sendSession(await this.authenticationService.getSession((req.user as IAccessTokenPayload).sub), res);
   }
 
   @Post('complete-profile')
-  @UseGuards(JwtCreateProfileGuard)
+  @AuthMode('complete-profile')
   async completeProfile(@Req() req: Request, @Body() dto: CompleteProfileDto,
     @Res({ passthrough: true }) res: Response) {
-    return this.sendSession(await this.authenticationService.completeProfile((req.user as any).sub, dto), res);
+    return this.sendSession(await this.authenticationService.completeProfile((req.user as IAccessTokenPayload).sub, dto), res);
   }
 
+  @AuthMode('refresh')
   @Post('refresh-token')
   async refresh(
     @Res({ passthrough: true }) res: Response,
     @Req() req: Request
   ) {
-    const token = req.cookies?.refreshToken;
-    if (!token) {
-      throw new AuthenticationRefreshTokenMissingException();
-    }
-    return this.sendSession(await this.authenticationService.refreshToken(token), res);
+    return this.sendSession(
+      await this.authenticationService.getSession((req.user as IAccessTokenPayload).sub), res,
+    );
   }
 
+  @Public()
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response) {
     res.clearCookie('refreshToken', {

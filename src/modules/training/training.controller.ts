@@ -1,8 +1,7 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, UseGuards, Query, HttpException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, Query, HttpException } from '@nestjs/common';
 import { TrainingService } from './training.service';
 import { CreateTrainingDto } from './dto/create-training.dto';
 import { UpdateTrainingDto } from './dto/update-training.dto';
-import { JwtAuthGuard } from '../../customs/validators/jwt-auth.guard';
 import { CurrentProfileID } from '../../customs/decorators/current-profileID.decorator';
 import { Training } from './training.schema';
 import { GetTrainingsQueryReturnDto } from './dto/get-trainings-query-return.dto';
@@ -16,7 +15,6 @@ export class TrainingController {
   constructor(private readonly trainingService: TrainingService) {}
 
   @Get()
-  @UseGuards(JwtAuthGuard)
   findAll(@CurrentProfileID() profile_id: string, @Query() query: GetTrainingsQueryDto): Promise<GetTrainingsQueryReturnDto> {
     //Make sure profile has provided
     query.profile = profile_id;
