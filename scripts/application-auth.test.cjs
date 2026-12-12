@@ -36,15 +36,14 @@ const { UserNotFoundException } = require('../src/modules/user/exceptions/user-n
 const { GlobalExceptionFilter } = require('../src/customs/filters/global-exception.filter');
 const { AuthMode, AUTH_MODE_KEY } = require('../src/customs/decorators/auth-mode.decorator');
 const { Public } = require('../src/customs/decorators/public.decorator');
-const { CurrentUser } = require('../src/customs/decorators/current-user.decorator');
-const { CurrentProfileID } = require('../src/customs/decorators/current-profileID.decorator');
+const { Context } = require('../src/customs/decorators/context.decorator');
 const { JwtAuthGuard } = require('../src/customs/validators/jwt-auth.guard');
 
 // Exercise class defaults and method overrides without adding production endpoints.
 class PolicyController {
   session() { return { ok: true }; }
   public() { return { ok: true }; }
-  access(user, profileId) { return { user, profileId }; }
+  access(context) { return context; }
   unknown() { return { ok: true }; }
 }
 Controller('policy')(PolicyController);
@@ -54,8 +53,7 @@ for (const name of ['session', 'public', 'access', 'unknown']) {
 }
 Public()(PolicyController.prototype, 'public', Object.getOwnPropertyDescriptor(PolicyController.prototype, 'public'));
 AuthMode('access')(PolicyController.prototype, 'access', Object.getOwnPropertyDescriptor(PolicyController.prototype, 'access'));
-CurrentUser()(PolicyController.prototype, 'access', 0);
-CurrentProfileID()(PolicyController.prototype, 'access', 1);
+Context()(PolicyController.prototype, 'access', 0);
 Reflect.defineMetadata(AUTH_MODE_KEY, 'unsupported', PolicyController.prototype.unknown);
 
 class PublicController {
@@ -142,7 +140,7 @@ test('global application authentication', async t => {
       }
     });
 
-    await t.test('valid access executes once and supplies the decorators with the correct claims', async () => {
+    await t.test('valid access executes once and supplies the Context decorator with the correct claims', async () => {
       const accessGuard = module.get(JwtAuthGuard);
       const original = accessGuard.canActivate.bind(accessGuard);
       let count = 0;
@@ -154,7 +152,7 @@ test('global application authentication', async t => {
         assert.equal(result.body.pagination.profile, payload.profileId);
       } finally { accessGuard.canActivate = original; }
       const claims = await request(server).get('/policy/access').set('Authorization', `Bearer ${access}`).expect(200);
-      assert.deepEqual(claims.body, { user: { id: payload.sub, userRole: 'USER', userType: 'PLAYER' }, profileId: payload.profileId });
+      assert.deepEqual(claims.body, { userId: payload.sub, profileId: payload.profileId, userRole: 'USER', userType: 'PLAYER' });
       for (const url of ['/device', '/training-level?trainingType=REFLEX', '/profile', '/']) {
         await request(server).get(url).set('Authorization', `Bearer ${access}`).expect(200);
       }

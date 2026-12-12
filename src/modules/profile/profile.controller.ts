@@ -12,12 +12,12 @@ export class ProfileController {
   constructor(private readonly userprofileService: ProfileService) {}
 
   @Get()
-  // Guard for second control will be here by using CurrentProfileID
+  // Guard for second control will be here by using Context
   async findAll(@Query() query: GetProfilesQueryDto): Promise<GetProfilesQueryReturnDto> {
     return this.userprofileService.findAll(query);
   }
   
-  // Guard for second control will be here by using CurrentProfileID + JWT GUARD
+  // Guard for second control will be here by using Context + JWT GUARD
   @Get(':profileId')
   async findOne(@Param('profileId') id: string): Promise<Profile> {
     return await this.userprofileService.findOne(id);
@@ -29,13 +29,13 @@ export class ProfileController {
     return await this.userprofileService.createProfile(createProfileDto);
   }
 
-  // Guard for second control will be here by using CurrentProfileID + JWT GUARD
+  // Guard for second control will be here by using Context + JWT GUARD
   @Put(':profileId')
   async update(@Param('profileId') id: string, @Body() updateProfileDto: UpdateProfileDto): Promise<Profile> {
     return await this.userprofileService.update(id, updateProfileDto);
   }
 
-  // Guard for second control will be here by using CurrentProfileID + JWT GUARD
+  // Guard for second control will be here by using Context + JWT GUARD
   @Delete(':profileId')
   async remove(@Param('profileId') id: string): Promise<Profile> {
     return await this.userprofileService.remove(id);

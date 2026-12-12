@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Put, Param, Delete, Query, HttpException }
 import { TrainingService } from './training.service';
 import { CreateTrainingDto } from './dto/create-training.dto';
 import { UpdateTrainingDto } from './dto/update-training.dto';
-import { CurrentProfileID } from '../../customs/decorators/current-profileID.decorator';
+import { Context, RequestContext } from '../../customs/decorators/context.decorator';
 import { Training } from './training.schema';
 import { GetTrainingsQueryReturnDto } from './dto/get-trainings-query-return.dto';
 import { GetTrainingsQueryDto } from './dto/get-trainings-query.dto';
@@ -15,9 +15,9 @@ export class TrainingController {
   constructor(private readonly trainingService: TrainingService) {}
 
   @Get()
-  findAll(@CurrentProfileID() profile_id: string, @Query() query: GetTrainingsQueryDto): Promise<GetTrainingsQueryReturnDto> {
+  findAll(@Context() context: RequestContext, @Query() query: GetTrainingsQueryDto): Promise<GetTrainingsQueryReturnDto> {
     //Make sure profile has provided
-    query.profile = profile_id;
+    query.profile = context.profileId;
     return this.trainingService.findAll(query);
   }
 

@@ -27,8 +27,8 @@ exists it selects access authentication. An unsupported mode is rejected.
 @Controller('example')
 export class ExampleController {
   @Get()
-  list(@CurrentProfileID() profileId: string) {
-    return this.service.findAll(profileId);
+  list(@Context() context: RequestContext) {
+    return this.service.findAll(context.profileId);
   }
 
   @Public()
@@ -53,8 +53,10 @@ export class AccountController {
 }
 ```
 
-The access guard checks for a profile ID. Session and completion modes may identify
-a user without a profile; do not use `@CurrentProfileID()` on those endpoints.
+Import `Context` and `RequestContext` from `src/customs/decorators/context.decorator.ts`.
+The context exposes `profileId`, `userId` (JWT `sub`), `userRole`, and `userType`
+from the validated access token. Use it on access-mode endpoints, which require a
+profile ID. Session and completion modes may identify a user without a profile.
 Authentication does not enforce roles or resource ownership. Continue passing the
 authenticated profile ID into queries that must be restricted to that profile.
 
