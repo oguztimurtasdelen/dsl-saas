@@ -176,11 +176,12 @@ export class AuthenticationService {
       }
     }
     
+    // If user already exists, throw an exception
     if (existingUser) {
       throw new AuthenticationEmailTakenException();
     }
     
-    // If user does not exist, create a new user
+    // If user does not exist yet, create a new one
     // Hash the password before saving
     signUpDto.password = await this.hashPass(signUpDto.password);
     const _user: User = await this.userService.create(signUpDto);
@@ -197,15 +198,13 @@ export class AuthenticationService {
     }
     const isPasswordValid = _user ? await this.validatePass(loginDto.password, _user.password) : false;
 
-    if(!_user || !isPasswordValid) {
-      throw new AuthenticationInvalidCredentialsException();
-    }
-
-    if (!_user.isEmailVerified) {
-      throw new AuthenticationEmailNotVerifiedExpception();
-    }
-
+    // If user not found or password is invalid, throw an exception
+    if (!_user || !isPasswordValid) throw new AuthenticationInvalidCredentialsException();
+    // If user is found but not verified, throw an exception
+    if (!_user.isEmailVerified) throw new AuthenticationEmailNotVerifiedExpception();
+    // If user is found but not active, throw an exception
     if (!_user.isActive) throw new AuthenticationUserInactiveException();
+
     return this.buildSession(_user);
   }
 

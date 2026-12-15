@@ -84,9 +84,12 @@ test('global application authentication', async t => {
       return profile;
     },
     async findAll() { return { profiles: [profile] }; },
+    async removeByUserId(id) { assert.equal(id, user._id.toString()); return profile; },
   };
   const users = {
-    async findOne(id) { assert.equal(id, user._id.toString()); return user; },
+    async findOne(id) { assert.equal(id.toLowerCase(), user._id.toString()); return user; },
+    async update(id) { assert.equal(id, user._id.toString()); return user; },
+    async remove(id) { assert.equal(id, user._id.toString()); return user; },
     async findOneByEmail(email) { if (email !== user.email) throw new UserNotFoundException(); return user; },
     async create(dto) { return { ...dto, _id: new Types.ObjectId() }; },
   };
@@ -155,6 +158,28 @@ test('global application authentication', async t => {
       assert.deepEqual(claims.body, { userId: payload.sub, profileId: payload.profileId, userRole: 'USER', userType: 'PLAYER' });
       for (const url of ['/device', '/training-level?trainingType=REFLEX', '/profile', '/']) {
         await request(server).get(url).set('Authorization', `Bearer ${access}`).expect(200);
+      }
+    });
+
+    await t.test('User record routes validate MongoDB IDs and require the authenticated owner', async () => {
+      const bearer = `Bearer ${access}`;
+      const ownId = payload.sub;
+      const otherId = new Types.ObjectId().toString();
+      for (const method of ['get', 'put', 'delete']) {
+        const own = request(server)[method](`/users/${method === 'get' ? ownId.toUpperCase() : ownId}`)
+          .set('Authorization', bearer);
+        if (method === 'put') own.send({ _id: ownId });
+        await own.expect(200);
+
+        const foreign = request(server)[method](`/users/${otherId}`).set('Authorization', bearer);
+        if (method === 'put') foreign.send({ _id: otherId });
+        const denied = await foreign.expect(403);
+        assert.equal(denied.body.code, 'USER_OWNERSHIP_REQUIRED');
+
+        const invalid = await request(server)[method]('/users/not-an-object-id')
+          .set('Authorization', bearer).expect(400);
+        assert.equal(invalid.body.code, 'VALIDATION_ERROR');
+        assert.deepEqual(invalid.body.errors, ['id must be a valid MongoDB ObjectId']);
       }
     });
 

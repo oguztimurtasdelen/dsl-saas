@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, HttpException, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, HttpException, Query, UseGuards } from '@nestjs/common';
+import { UserOwnershipGuard } from './guards/user-ownership.guard';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ProfileService } from '../profile/profile.service';
@@ -16,22 +17,34 @@ export class UserController {
   ) {}
 
   @Get()
-  async findAll(@Query() query: GetUsersQueryDto): Promise<GetUsersQueryReturnDto> {
+  async findAll(
+    @Query() query: GetUsersQueryDto
+  ): Promise<GetUsersQueryReturnDto> {
     return await this.userService.findAll(query);
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string): Promise<User> {
+  @UseGuards(UserOwnershipGuard)
+  async findOne(
+    @Param('id') id: string,
+  ): Promise<User> {
     return await this.userService.findOne(id);
   }
 
   @Put(':id')
-  async update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  @UseGuards(UserOwnershipGuard)
+  async update(
+    @Param('id') id: string,
+    @Body() updateUserDto: UpdateUserDto
+  ): Promise<User> {
     return await this.userService.update(id, updateUserDto);
   }
 
   @Delete(':id')
-  async remove(@Param('id') id: string) {
+  @UseGuards(UserOwnershipGuard)
+  async remove(
+    @Param('id') id: string
+  ) {
     const profile: Profile = await this.profileService.removeByUserId(id);
     const user: User = await this.userService.remove(id);
     

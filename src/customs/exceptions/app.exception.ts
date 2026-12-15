@@ -5,7 +5,8 @@ export abstract class AppException extends HttpException {
         public readonly code: string,
         public readonly message: string,
         status: HttpStatus,
+        errors?: readonly string[],
     ) {
-        super({code, message}, status);
+        super({ code, message, ...(errors && { errors }) }, status);
     }
 }
