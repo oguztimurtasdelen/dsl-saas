@@ -9,8 +9,7 @@ import { GetTrainingsQueryDto } from "./dto/get-trainings-query.dto";
 
 export class TrainingMapper {
     static convertTrainingDtoToType(dto: CreateTrainingDto | UpdateTrainingDto): TrainingType {
-        return <TrainingType>{
-            profile: dto.profile ? new Types.ObjectId(dto.profile) : dto.profile,
+        return {
             device: dto.device ? new Types.ObjectId(dto.device) : dto.device,
             trainingType: TrainingTypeEnum[dto.trainingType],
             trainingStatus: TrainingStatusEnum[dto.trainingStatus],
@@ -23,7 +22,6 @@ export class TrainingMapper {
 
     static getTrainingFilterQuery(query: GetTrainingsQueryDto): FilterQuery<Training> {
         const _filter: FilterQuery<Training> = {
-            profile: new Types.ObjectId(query.profile),
             ...(query.trainingType && { trainingType: query.trainingType }),
             ...(query.trainingStatus && { trainingStatus: query.trainingStatus }),
             ...(query.trainingLevel && { trainingLevel: query.trainingLevel }),

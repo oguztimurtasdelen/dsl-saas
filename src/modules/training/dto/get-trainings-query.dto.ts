@@ -17,9 +17,6 @@ export class GetTrainingsQueryDto {
     limit?: number;
 
     @IsOptional()
-    profile: string;
-
-    @IsOptional()
     @IsEnum(TrainingTypeEnum, {message: 'trainingType is not valid'})
     trainingType?: string;
 

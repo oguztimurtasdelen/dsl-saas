@@ -5,9 +5,6 @@ import { TrainingTypeEnum } from "src/modules/training/enums/trainingType.enum";
 import { TrainingStatusEnum } from "src/modules/training/enums/trainingStatus.enum";
 
 export class CreateTrainingDto {
-    @IsNotEmpty({message: "profileId cannot be empty"})
-    profile: Types.ObjectId;
-
     @ValidateIf((dto) => dto.trainingStatus in [TrainingStatusEnum.READY, TrainingStatusEnum.STARTED]) // Only validate device if training status in [READY, STARTED]
     @IsNotEmpty({ message: 'device cannot be empty when trainingStatus is READY' })
     device: Types.ObjectId;

@@ -1,7 +1,9 @@
-import { Injectable } from "node_modules/@nestjs/common";
-import { InjectModel } from "node_modules/@nestjs/mongoose/dist";
+import type { RequestContext } from '../../customs/decorators/context.decorator';
+import { Injectable } from "@nestjs/common";
+import { InjectModel } from "@nestjs/mongoose";
 import { Training } from "./training.schema";
-import { FilterQuery, Model, Types } from "mongoose";
+import { TrainingMapper } from "./training.mapper";
+import { Model, Types } from "mongoose";
 import { TrainingType } from "./training.type";
 import { GetTrainingsQueryDto } from "./dto/get-trainings-query.dto";
 import { TrainingStatusEnum } from "./enums/trainingStatus.enum";
@@ -13,7 +15,8 @@ export class TrainingRepository {
         private readonly trainingModel: Model<Training>,
     ) {}
 
-    async findAll(query: GetTrainingsQueryDto, filter: FilterQuery<Training>): Promise<[Training[], number]> {
+    async findAll(query: GetTrainingsQueryDto, context: RequestContext): Promise<[Training[], number]> {
+        const filter = { ...TrainingMapper.getTrainingFilterQuery(query), profile: context.profileId };
         const [trainingList, totalTrainingCount]: [Training[], number] = await Promise.all([
             this.trainingModel
             .find(filter)
@@ -28,11 +31,11 @@ export class TrainingRepository {
         return [trainingList, totalTrainingCount];
     }
 
-    async findAllForTrainingLevel(profile: string, trainingType: string): Promise<any[]> {
+    async findAllForTrainingLevel(context: RequestContext, trainingType: string): Promise<any[]> {
         const groupedTrainings = await this.trainingModel.aggregate([
             {
                 $match: {
-                    profile: new Types.ObjectId(profile),
+                    profile: new Types.ObjectId(context.profileId),
                     trainingType: trainingType,
                     trainingStatus: { $nin: [TrainingStatusEnum.CANCELLED, TrainingStatusEnum.ERROR] }, //Find all but cancelled and error ones
                 },
@@ -70,26 +73,26 @@ export class TrainingRepository {
         return groupedTrainings;
     }
 
-    async findOne(id: string): Promise<Training> {
-        return await this.trainingModel.findById(id).exec();
+    async findOne(id: string, context: RequestContext): Promise<Training | null> {
+        return await this.trainingModel.findOne({ _id: id, profile: context.profileId }).exec();
     }
 
-    async create(training: TrainingType): Promise<Training> {
-        return await this.trainingModel.create(training);
+    async create(training: TrainingType, context: RequestContext): Promise<Training> {
+        return await this.trainingModel.create({ ...training, profile: context.profileId });
     }
 
-    async update(id: string, training: TrainingType): Promise<Training> {
-        return await this.trainingModel.findByIdAndUpdate(
-            id,
-            training,
+    async update(id: string, training: TrainingType, context: RequestContext): Promise<Training | null> {
+        return await this.trainingModel.findOneAndUpdate(
+            { _id: id, profile: context.profileId },
+            { $set: training },
             {
                 new: true,
                 runValidators: true
             }
-        );
+        ).exec();
     }
 
-    async remove(id: string): Promise<Training> {
-        return await this.trainingModel.findByIdAndDelete(id);
+    async remove(id: string, context: RequestContext): Promise<Training | null> {
+        return await this.trainingModel.findOneAndDelete({ _id: id, profile: context.profileId }).exec();
     }
 }

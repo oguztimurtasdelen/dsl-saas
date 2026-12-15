@@ -7,12 +7,6 @@ import { TrainingStatusEnum } from '../enums/trainingStatus.enum';
 import { TrainingTypeEnum } from '../enums/trainingType.enum';
 
 export class UpdateTrainingDto extends PartialType(CreateTrainingDto) {
-    @IsNotEmpty({message: "id cannot be empty!"})
-    _id: Types.ObjectId;
-
-    @IsNotEmpty({message: "profileId cannot be empty"})
-    profile: Types.ObjectId;
-
     @ValidateIf((dto) => dto.trainingStatus in [TrainingStatusEnum.READY, TrainingStatusEnum.STARTED]) // Only validate device if training status in [READY, STARTED]
     @IsNotEmpty({ message: 'device cannot be empty when trainingStatus is READY' })
     device: Types.ObjectId;

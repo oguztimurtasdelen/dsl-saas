@@ -4,7 +4,6 @@ import { TrainingStatusEnum } from "src/modules/training/enums/trainingStatus.en
 
 
 export type TrainingType = {
-    profile: Types.ObjectId;
     device: Types.ObjectId;
     trainingType: TrainingTypeEnum
     trainingStatus: TrainingStatusEnum;

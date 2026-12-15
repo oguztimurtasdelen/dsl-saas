@@ -1,4 +1,5 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, Query, HttpException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Put, Param, Delete, Query } from '@nestjs/common';
+import { MongoIdPipe } from '../../customs/pipes/mongo-id.pipe';
 import { TrainingService } from './training.service';
 import { CreateTrainingDto } from './dto/create-training.dto';
 import { UpdateTrainingDto } from './dto/update-training.dto';
@@ -15,34 +16,51 @@ export class TrainingController {
   constructor(private readonly trainingService: TrainingService) {}
 
   @Get()
-  findAll(@Context() context: RequestContext, @Query() query: GetTrainingsQueryDto): Promise<GetTrainingsQueryReturnDto> {
-    //Make sure profile has provided
-    query.profile = context.profileId;
-    return this.trainingService.findAll(query);
+  findAll(
+    @Context() context: RequestContext,
+    @Query() query: GetTrainingsQueryDto,
+  ): Promise<GetTrainingsQueryReturnDto> {
+    return this.trainingService.findAll(query, context);
   }
 
   @Get('available-traininglevels')
-  findAvailableTrainingLevelsByTrainingType(@Query() query: GetAvailableTrainingLevelsQueryDto): Promise<GetAvailableTrainingLevelsQueryReturnDto[]> {
-    return this.trainingService.findAvailableTrainingLevelsByTrainingType(query);
+  findAvailableTrainingLevelsByTrainingType(
+    @Context() context: RequestContext,
+    @Query() query: GetAvailableTrainingLevelsQueryDto,
+  ): Promise<GetAvailableTrainingLevelsQueryReturnDto[]> {
+    return this.trainingService.findAvailableTrainingLevelsByTrainingType(query, context);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string): Promise<Training> {
-    return this.trainingService.findOne(id);
+  findOne(
+    @Context() context: RequestContext,
+    @Param('id', MongoIdPipe) id: string,
+  ): Promise<Training> {
+    return this.trainingService.findOne(id, context);
   }
 
   @Post()
-  create(@Body() createTrainingDto: CreateTrainingDto): Promise<Training> {
-    return this.trainingService.create(createTrainingDto);
+  create(
+    @Context() context: RequestContext,
+    @Body() createTrainingDto: CreateTrainingDto,
+  ): Promise<Training> {
+    return this.trainingService.create(createTrainingDto, context);
   }
 
   @Put(':id')
-  update(@Param('id') id: string, @Body() updateTrainingDto: UpdateTrainingDto): Promise<Training> {
-    return this.trainingService.update(id, updateTrainingDto);
+  update(
+    @Context() context: RequestContext,
+    @Param('id', MongoIdPipe) id: string,
+    @Body() updateTrainingDto: UpdateTrainingDto,
+  ): Promise<Training> {
+    return this.trainingService.update(id, updateTrainingDto, context);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string): Promise<Training> {
-    return this.trainingService.remove(id);
+  remove(
+    @Context() context: RequestContext,
+    @Param('id', MongoIdPipe) id: string,
+  ): Promise<Training> {
+    return this.trainingService.remove(id, context);
   }
 }

@@ -94,7 +94,15 @@ test('global application authentication', async t => {
     async create(dto) { return { ...dto, _id: new Types.ObjectId() }; },
   };
   const training = {
-    async findAll(query) { return { trainings: [], pagination: query, total: 0, totalPages: 0 }; },
+    async findAll(query, context) {
+      assert.deepEqual(context, {
+        userId: user._id.toString(),
+        profileId: profile._id.toString(),
+        userRole: user.userRole,
+        userType: user.userType,
+      });
+      return { trainings: [], pagination: query, total: 0, totalPages: 0 };
+    },
     async findAvailableTrainingLevelsByTrainingType() { return []; },
     async findOne(id) { return { _id: id }; },
     async create(dto) { return dto; },
@@ -152,7 +160,7 @@ test('global application authentication', async t => {
         const result = await request(server).get('/training?page=1&limit=10&profile=another-user')
           .set('Authorization', `Bearer ${access}`).expect(200);
         assert.equal(count, 1);
-        assert.equal(result.body.pagination.profile, payload.profileId);
+        assert.equal(result.body.pagination.profile, undefined);
       } finally { accessGuard.canActivate = original; }
       const claims = await request(server).get('/policy/access').set('Authorization', `Bearer ${access}`).expect(200);
       assert.deepEqual(claims.body, { userId: payload.sub, profileId: payload.profileId, userRole: 'USER', userType: 'PLAYER' });
